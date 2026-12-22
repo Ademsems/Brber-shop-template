@@ -9,8 +9,6 @@ export const SHOP = {
   email: "info@shopname.sk",
   address: { street: "Hlavná 42", city: "Bratislava", zip: "811 01", country: "SK" },
   mapEmbedUrl: "https://maps.google.com/maps?q=Bratislava&output=embed",
-  heroVideoUrl: "/hero-bg.mp4",          // replace with actual video
-  heroFallbackImage: "/hero-fallback.jpg",
 
   socials: {
     instagram: "https://instagram.com/shopname",

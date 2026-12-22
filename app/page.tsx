@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import Image from "next/image";
 import {
-  motion, useScroll, useTransform, useInView, AnimatePresence,
+  motion, useInView, AnimatePresence,
 } from "framer-motion";
 import {
   Scissors, MapPin, Phone, Mail, Clock, Instagram,
@@ -14,11 +14,15 @@ import { SHOP } from "@/config/shopData";
 import { useI18n } from "@/lib/i18n";
 import Navbar from "@/components/Navbar";
 import BookingForm from "@/components/BookingForm";
+import MirrorHero from "@/components/MirrorHero";
+import ObjectStage from "@/components/ObjectStage";
+import RiseHeading from "@/components/RiseHeading";
+import { EASE } from "@/lib/motion";
 
 // ── Animation helpers ──────────────────────────────────────────────────────────
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16,1,0.3,1] } },
+  show:   { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
 };
 const stagger = { show: { transition: { staggerChildren: 0.1 } } };
 
@@ -50,7 +54,7 @@ function MagneticCTA({ children, onClick, variant = "primary", className = "" }:
       ref={ref} onClick={onClick} onMouseMove={move} onMouseLeave={reset}
       className={`inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-sm transition-all duration-200 active:scale-95 ${
         variant === "primary"
-          ? "bg-red text-white hover:bg-red-dark hover:shadow-[0_0_40px_rgba(209,0,0,0.5)] hover:scale-105"
+          ? "bg-accent text-white hover:bg-accent-dark hover:shadow-[0_0_40px_rgba(209,0,0,0.5)] hover:scale-105"
           : "border-2 border-white/70 text-white hover:border-white hover:bg-white/10 backdrop-blur-sm"
       } ${className}`}
     >
@@ -63,13 +67,11 @@ function MagneticCTA({ children, onClick, variant = "primary", className = "" }:
 function SectionHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <motion.div variants={fadeUp} className="text-center mb-16">
-      <p className="text-xs tracking-[0.3em] uppercase text-red font-semibold mb-3">
+      <p className="text-xs tracking-[0.3em] uppercase text-accent font-semibold mb-3">
         ✦ {subtitle}
       </p>
-      <h2 className="font-display text-4xl md:text-5xl font-bold text-charcoal tracking-tight">
-        {title}
-      </h2>
-      <div className="w-12 h-0.5 bg-red mx-auto mt-5 rounded-full" />
+      <RiseHeading text={title} className="font-display text-4xl md:text-5xl font-bold text-charcoal tracking-tight" />
+      <div className="w-12 h-0.5 bg-accent mx-auto mt-5 rounded-full" />
     </motion.div>
   );
 }
@@ -83,12 +85,6 @@ export default function Home() {
   const [serviceSearch, setServiceSearch] = useState("");
   const [serviceCategory, setServiceCategory] = useState<"all" | "haircut" | "beard" | "combo">("all");
 
-  // Parallax hero
-  const heroRef = useRef(null);
-  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroY  = useTransform(heroProgress, [0,1], ["0%", "35%"]);
-  const heroOp = useTransform(heroProgress, [0,0.7], [1, 0]);
-
   const filtered = SHOP.services.filter((s) => {
     const matchCat = serviceCategory === "all" || s.category === serviceCategory;
     const matchQ   = s.name[lang].toLowerCase().includes(serviceSearch.toLowerCase());
@@ -96,95 +92,12 @@ export default function Home() {
   });
 
   return (
-    <main className="bg-cream min-h-screen overflow-x-hidden text-charcoal">
+    <main className="bg-cream min-h-screen overflow-x-clip text-charcoal">
       <Navbar onBookClick={() => setBookingOpen(true)} />
 
-      {/* ── HERO — keep dark so text stays readable over video ───────────── */}
-      <section ref={heroRef} className="relative h-screen flex items-center justify-center overflow-hidden">
-        <motion.div className="absolute inset-0 z-0" style={{ y: heroY }}>
-          <video
-            autoPlay muted loop playsInline
-            className="absolute inset-0 w-full h-full object-cover"
-            poster={SHOP.heroFallbackImage}
-          >
-            <source src={SHOP.heroVideoUrl} type="video/mp4" />
-          </video>
-          {/* Strong dark overlay so white text stays legible */}
-          <div className="absolute inset-0 bg-charcoal/70" />
-          {/* Subtle warm-red vignette */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_50%_60%,rgba(209,0,0,0.12),transparent)]" />
-          <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-white to-transparent" />
-        </motion.div>
+      <MirrorHero shopName={SHOP.name} onBook={() => setBookingOpen(true)} />
 
-        {/* Hero content */}
-        <motion.div
-          className="relative z-10 text-center px-6 max-w-4xl"
-          style={{ opacity: heroOp }}
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-          >
-            <span className="inline-flex items-center gap-2 text-xs tracking-[0.3em] uppercase text-white/90 font-semibold border border-white/25 bg-white/10 backdrop-blur-sm rounded-full px-5 py-2 mb-8">
-              <Scissors size={11} />
-              {t(dict.hero.badge)}
-            </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.9, ease: [0.16,1,0.3,1] }}
-            className="font-display text-6xl md:text-8xl lg:text-9xl font-black tracking-tight leading-none mb-4 text-white"
-          >
-            {SHOP.name}
-          </motion.h1>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.45 }}
-            className="w-16 h-0.5 bg-red mx-auto mb-6 rounded-full"
-          />
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.55, duration: 0.7 }}
-            className="text-lg text-white/75 mb-10 font-light tracking-wide"
-          >
-            {t(SHOP.tagline)}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.6 }}
-            className="flex flex-col sm:flex-row gap-4 items-center justify-center"
-          >
-            <MagneticCTA onClick={() => setBookingOpen(true)}>
-              <Scissors size={15} />
-              {t(dict.hero.cta)}
-            </MagneticCTA>
-            <MagneticCTA variant="ghost" onClick={() => document.getElementById("services")?.scrollIntoView({ behavior: "smooth" })}>
-              {t(dict.hero.secondary)}
-              <ArrowRight size={15} />
-            </MagneticCTA>
-          </motion.div>
-        </motion.div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-        >
-          <div className="w-5 h-9 rounded-full border-2 border-white/30 flex items-start justify-center p-1.5">
-            <div className="w-1 h-2 rounded-full bg-white animate-bounce" />
-          </div>
-        </motion.div>
-      </section>
+      <ObjectStage onBook={() => setBookingOpen(true)} />
 
       {/* ── SERVICES ── white background ─────────────────────────────────── */}
       <section id="services" className="py-28 px-6 bg-cream">
@@ -201,7 +114,7 @@ export default function Home() {
                   placeholder={t(dict.services.search)}
                   value={serviceSearch}
                   onChange={(e) => setServiceSearch(e.target.value)}
-                  className="w-full bg-offwhite border border-black/10 rounded-full pl-10 pr-4 py-2.5 text-sm text-charcoal placeholder-soft focus:outline-none focus:border-red/40 focus:bg-white transition-all"
+                  className="w-full bg-offwhite border border-black/10 rounded-full pl-10 pr-4 py-2.5 text-sm text-charcoal placeholder-soft focus:outline-none focus:border-accent/40 focus:bg-white transition-all"
                 />
               </div>
               <div className="flex gap-2">
@@ -211,8 +124,8 @@ export default function Home() {
                     onClick={() => setServiceCategory(cat)}
                     className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                       serviceCategory === cat
-                        ? "bg-red text-white shadow-[0_0_16px_rgba(209,0,0,0.35)]"
-                        : "border border-black/12 text-mid hover:border-red/40 hover:text-red bg-white"
+                        ? "bg-accent text-white shadow-[0_0_16px_rgba(209,0,0,0.35)]"
+                        : "border border-black/12 text-mid hover:border-accent/40 hover:text-accent bg-white"
                     }`}
                   >
                     {t(dict.services.categories[cat])}
@@ -232,14 +145,14 @@ export default function Home() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     whileHover={{ y: -6 }}
-                    className="group relative p-6 rounded-2xl bg-white border border-black/8 hover:border-red/25 hover:shadow-[0_8px_40px_rgba(209,0,0,0.1)] transition-all duration-300 cursor-pointer"
+                    className="group relative p-6 rounded-2xl bg-white border border-black/8 hover:border-accent/25 hover:shadow-[0_8px_40px_rgba(209,0,0,0.1)] transition-all duration-300 cursor-pointer"
                     onClick={() => setBookingOpen(true)}
                   >
-                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-red/0 via-red/0 to-red/0 group-hover:from-red group-hover:via-red/60 group-hover:to-red/0 transition-all duration-500 rounded-t-2xl" />
+                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-accent/0 via-accent/0 to-accent/0 group-hover:from-accent group-hover:via-accent/60 group-hover:to-accent/0 transition-all duration-500 rounded-t-2xl" />
 
                     <div className="flex items-start justify-between mb-4">
-                      <div className="w-10 h-10 rounded-xl bg-red/8 border border-red/15 flex items-center justify-center group-hover:bg-red/15 transition-all">
-                        <Scissors size={16} className="text-red" />
+                      <div className="w-10 h-10 rounded-xl bg-accent/8 border border-accent/15 flex items-center justify-center group-hover:bg-accent/15 transition-all">
+                        <Scissors size={16} className="text-accent" />
                       </div>
                       <span className="text-2xl font-black text-charcoal">{s.price} €</span>
                     </div>
@@ -250,7 +163,7 @@ export default function Home() {
                         <Clock size={11} />
                         {s.duration} {t(dict.services.min)}
                       </span>
-                      <span className="text-xs text-red font-semibold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="text-xs text-accent font-semibold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         {t(dict.services.bookThis)}
                         <ArrowRight size={11} />
                       </span>
@@ -304,14 +217,14 @@ export default function Home() {
                   key={member.id}
                   variants={fadeUp}
                   whileHover={{ y: -8 }}
-                  className="group relative p-7 rounded-3xl bg-white border border-black/8 hover:border-red/20 hover:shadow-[0_12px_48px_rgba(209,0,0,0.1)] transition-all duration-400 text-center overflow-hidden"
+                  className="group relative p-7 rounded-3xl bg-white border border-black/8 hover:border-accent/20 hover:shadow-[0_12px_48px_rgba(209,0,0,0.1)] transition-all duration-400 text-center overflow-hidden"
                 >
-                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-red scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-t-3xl" />
+                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-accent scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-t-3xl" />
 
                   {/* Avatar */}
                   <div className="relative w-24 h-24 mx-auto mb-5">
-                    <div className="absolute inset-0 rounded-full bg-red/10 blur-xl group-hover:bg-red/20 transition-all" />
-                    <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-red/15 group-hover:border-red/40 transition-all">
+                    <div className="absolute inset-0 rounded-full bg-accent/10 blur-xl group-hover:bg-accent/20 transition-all" />
+                    <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-accent/15 group-hover:border-accent/40 transition-all">
                       <Image src={member.image} alt={member.name} fill className="object-cover" />
                       {/* Initials fallback */}
                       <div className="absolute inset-0 bg-mist flex items-center justify-center text-2xl font-bold text-mid">
@@ -321,7 +234,7 @@ export default function Home() {
                   </div>
 
                   <h3 className="font-display text-xl font-bold text-charcoal mb-1">{member.name}</h3>
-                  <p className="text-xs text-red font-semibold tracking-wider uppercase mb-3">{member.role[lang]}</p>
+                  <p className="text-xs text-accent font-semibold tracking-wider uppercase mb-3">{member.role[lang]}</p>
                   <p className="text-sm text-soft leading-relaxed mb-5">{member.bio[lang]}</p>
 
                   {member.instagram && (
@@ -329,7 +242,7 @@ export default function Home() {
                       href={member.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-mid hover:text-red transition-colors border border-black/10 hover:border-red/30 rounded-full px-4 py-2 hover:bg-red/5"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-mid hover:text-accent transition-colors border border-black/10 hover:border-accent/30 rounded-full px-4 py-2 hover:bg-accent/5"
                     >
                       <Instagram size={12} />
                       {t(dict.team.follow)}
@@ -352,10 +265,8 @@ export default function Home() {
             >
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_50%_50%,rgba(209,0,0,0.12),transparent)]" />
               <div className="relative">
-                <Star size={20} className="text-red mx-auto mb-5 fill-red" />
-                <h2 className="font-display text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">
-                  {t(dict.hero.cta)}
-                </h2>
+                <Star size={20} className="text-accent mx-auto mb-5 fill-accent" />
+                <RiseHeading text={t(dict.hero.cta)} className="font-display text-4xl md:text-5xl font-black text-white mb-4 tracking-tight" />
                 <p className="text-white/50 mb-8">{t(SHOP.tagline)}</p>
                 <MagneticCTA onClick={() => setBookingOpen(true)}>
                   <Scissors size={16} />
@@ -390,7 +301,7 @@ export default function Home() {
                     href={`https://maps.google.com/?q=${encodeURIComponent(`${SHOP.address.street}, ${SHOP.address.city}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-white bg-red rounded-full px-4 py-2 hover:bg-red-dark hover:shadow-[0_0_16px_rgba(209,0,0,0.4)] transition-all"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-white bg-accent rounded-full px-4 py-2 hover:bg-accent-dark hover:shadow-[0_0_16px_rgba(209,0,0,0.4)] transition-all"
                   >
                     <MapPin size={12} />
                     {t(dict.contact.getDir)}
@@ -401,14 +312,14 @@ export default function Home() {
               {/* Info */}
               <motion.div variants={fadeUp} className="flex flex-col gap-8">
                 <div className="flex flex-col gap-5">
-                  <ContactItem icon={<MapPin size={16} className="text-red" />} label={t(dict.contact.address)} value={`${SHOP.address.street}, ${SHOP.address.zip} ${SHOP.address.city}`} />
-                  <ContactItem icon={<Phone size={16} className="text-red" />}  label={t(dict.contact.phone)}   value={<a href={`tel:${SHOP.phone}`} className="hover:text-red transition-colors">{SHOP.phone}</a>} />
-                  <ContactItem icon={<Mail size={16} className="text-red" />}   label={t(dict.contact.email)}   value={<a href={`mailto:${SHOP.email}`} className="hover:text-red transition-colors">{SHOP.email}</a>} />
+                  <ContactItem icon={<MapPin size={16} className="text-accent" />} label={t(dict.contact.address)} value={`${SHOP.address.street}, ${SHOP.address.zip} ${SHOP.address.city}`} />
+                  <ContactItem icon={<Phone size={16} className="text-accent" />}  label={t(dict.contact.phone)}   value={<a href={`tel:${SHOP.phone}`} className="hover:text-accent transition-colors">{SHOP.phone}</a>} />
+                  <ContactItem icon={<Mail size={16} className="text-accent" />}   label={t(dict.contact.email)}   value={<a href={`mailto:${SHOP.email}`} className="hover:text-accent transition-colors">{SHOP.email}</a>} />
                 </div>
 
                 {/* Hours */}
                 <div>
-                  <p className="text-xs font-semibold tracking-widest uppercase text-red mb-4">{t(dict.contact.hours)}</p>
+                  <p className="text-xs font-semibold tracking-widest uppercase text-accent mb-4">{t(dict.contact.hours)}</p>
                   <div className="flex flex-col gap-1.5">
                     {SHOP.hours.map((h, i) => {
                       const isToday = new Date().getDay() === (i === 6 ? 0 : i + 1);
@@ -417,14 +328,14 @@ export default function Home() {
                           key={i}
                           className={`flex items-center justify-between py-2.5 px-4 rounded-xl transition-all ${
                             isToday
-                              ? "bg-red/8 border border-red/20 text-charcoal"
+                              ? "bg-accent/8 border border-accent/20 text-charcoal"
                               : "hover:bg-white"
                           }`}
                         >
-                          <span className={`text-sm ${isToday ? "font-semibold text-red" : "text-mid"}`}>
+                          <span className={`text-sm ${isToday ? "font-semibold text-accent" : "text-mid"}`}>
                             {h.day[lang]}
                             {isToday && (
-                              <span className="ml-2 text-[10px] bg-red/12 text-red rounded-full px-2 py-0.5 font-bold">TODAY</span>
+                              <span className="ml-2 text-[10px] bg-accent/12 text-accent rounded-full px-2 py-0.5 font-bold">TODAY</span>
                             )}
                           </span>
                           <span className={`text-sm font-medium ${h.closed ? "text-soft" : isToday ? "text-charcoal font-semibold" : "text-charcoal/70"}`}>
@@ -445,7 +356,7 @@ export default function Home() {
       <footer className="bg-charcoal py-10 px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
-            <Scissors size={14} className="text-red rotate-45" />
+            <Scissors size={14} className="text-accent rotate-45" />
             <span className="font-display font-bold text-white">{SHOP.name}</span>
           </div>
           <p className="text-xs text-white/30">
@@ -453,12 +364,12 @@ export default function Home() {
           </p>
           <div className="flex items-center gap-4">
             {SHOP.socials.instagram && (
-              <a href={SHOP.socials.instagram} target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-red transition-colors">
+              <a href={SHOP.socials.instagram} target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-accent transition-colors">
                 <Instagram size={17} />
               </a>
             )}
             {SHOP.socials.facebook && (
-              <a href={SHOP.socials.facebook} target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-red transition-colors">
+              <a href={SHOP.socials.facebook} target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-accent transition-colors">
                 <Facebook size={17} />
               </a>
             )}
@@ -477,7 +388,7 @@ export default function Home() {
 function ContactItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start gap-4">
-      <div className="w-9 h-9 rounded-xl bg-red/8 border border-red/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+      <div className="w-9 h-9 rounded-xl bg-accent/8 border border-accent/15 flex items-center justify-center flex-shrink-0 mt-0.5">
         {icon}
       </div>
       <div>

@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Poppins:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -19,14 +17,13 @@
 /* ── Base ──────────────────────────────────────────────────────────────────── */
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
   }
 
   body {
     background-color: var(--cream);
     color: var(--charcoal);
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-body), sans-serif;
   }
 
   ::selection {
@@ -49,7 +46,7 @@
 
 /* ── Utilities ─────────────────────────────────────────────────────────────── */
 @layer utilities {
-  .font-display { font-family: 'Playfair Display', serif; }
+  .font-display { font-family: var(--font-display), serif; }
 
   /* Glass card */
   .glass {
@@ -81,3 +78,122 @@
 }
 
 .animate-glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
+
+/* ── Motion language ───────────────────────────────────────────────────────── */
+:root { --ease: cubic-bezier(0.19, 1, 0.22, 1); }
+
+/* clip box has room for diacritics (Š, č) and descenders */
+.rise-clip { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.14em 0.06em; margin: -0.14em -0.06em; }
+.rise-word { display: inline-block; }
+html.motion-ok .rise-word { transform: translateY(125%); transition: transform 1s var(--ease); }
+html.motion-ok .rise-in .rise-word { transform: none; }
+
+/* ── Mirror hero ───────────────────────────────────────────────────────────── */
+.hero-wall {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 48%, rgba(190, 120, 60, 0.22), transparent 70%),
+    #15100d;
+}
+.mirror-frame {
+  border-radius: 380px 380px 28px 28px / 250px 250px 28px 28px;
+  padding: 6px;
+  background: linear-gradient(145deg, #f1d79a 0%, #8a6a32 28%, #d9b26a 52%, #6d5124 76%, #e3c283 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.mirror-glass {
+  border-radius: 374px 374px 22px 22px / 244px 244px 22px 22px;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+  background:
+    linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, 0.05) 26%, transparent 36%, transparent 62%, rgba(255, 255, 255, 0.04) 70%, transparent 78%),
+    radial-gradient(circle at 16% 34%, rgba(255, 190, 110, 0.28), transparent 14%),
+    radial-gradient(circle at 86% 28%, rgba(255, 196, 120, 0.22), transparent 16%),
+    radial-gradient(ellipse 90% 45% at 50% 108%, rgba(120, 68, 36, 0.55), transparent 70%),
+    linear-gradient(180deg, #221b17, #171210 55%, #201713);
+}
+.fog-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* covers the glass from first paint until the canvas has drawn; clears itself if JS fails */
+html.fog-pending .mirror-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(178, 194, 206, 0.9);
+  pointer-events: none;
+  animation: veil-out 0.4s ease 5s forwards;
+}
+@keyframes veil-out { to { opacity: 0; } }
+
+/* ── Object stage ──────────────────────────────────────────────────────────── */
+/* Base = plain list of six cards (no JS / reduced motion). */
+.stage { --stage-bg: #4a1219; background: #15100d; position: relative; }
+.stage-pin { padding: 4rem 1.25rem; }
+.stage-list { display: grid; gap: 1.5rem; max-width: 34rem; margin: 0 auto; }
+.stage-step { position: relative; overflow: hidden; border-radius: 1.5rem; padding: 2rem; text-align: center; background: var(--step-bg); }
+.stage-word, .stage-progress { display: none; }
+.stage-object { position: relative; width: min(16rem, 100%); aspect-ratio: 1; margin: 0 auto 1rem; }
+.stage-shadow {
+  position: absolute; left: 18%; right: 18%; bottom: 1%; height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
+}
+.stage-cta {
+  display: inline-flex; margin-top: 1.25rem; border-radius: 999px; padding: 0.8rem 1.75rem;
+  font-size: 0.875rem; font-weight: 600;
+}
+.stage-cta:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+/* Pinned mode */
+html.motion-ok .stage { height: 600vh; height: 600svh; background: var(--stage-bg); }
+html.motion-ok .stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; padding: 0; }
+html.motion-ok .stage-list { display: block; max-width: none; height: 100%; }
+html.motion-ok .stage-step { position: absolute; inset: 0; background: none; border-radius: 0; padding: 0; text-align: center; pointer-events: none; }
+html.motion-ok .stage-step:not(:first-child) > * { opacity: 0; }
+html.motion-ok .stage-step[data-active="true"] .stage-cta { pointer-events: auto; }
+
+html.motion-ok .stage-word {
+  display: flex; position: absolute; inset: 0 0 26% 0; align-items: center; justify-content: center;
+  font-size: min(calc(145vw / var(--len)), 22svh);
+  font-weight: 900; line-height: 0.95; text-transform: uppercase; white-space: pre;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(247, 239, 226, 0.28);
+}
+.stage-word::before { content: attr(data-word); }
+html.motion-ok .stage-object {
+  position: absolute; margin: 0;
+  width: min(96vw, 48svh); height: min(96vw, 48svh);
+  left: calc(50% - min(48vw, 24svh)); top: 10svh;
+}
+html.motion-ok .stage-copy { position: absolute; left: 1.5rem; right: 1.5rem; bottom: 4.5rem; }
+html.motion-ok .stage-progress {
+  display: flex; position: absolute; left: 0; right: 0; bottom: 1.5rem;
+  align-items: center; justify-content: center; gap: 0.9rem; font-size: 0.75rem; letter-spacing: 0.2em;
+}
+.stage-ticks { display: flex; gap: 0.35rem; }
+.stage-ticks span { width: 0.9rem; height: 2px; background: currentColor; opacity: 0.3; transition: opacity 0.4s var(--ease); }
+.stage-ticks span[data-on="true"] { opacity: 1; }
+
+@media (max-height: 700px) and (max-width: 1023px) {
+  html.motion-ok .stage-object { width: min(88vw, 44svh); height: min(88vw, 44svh); left: calc(50% - min(44vw, 22svh)); }
+  html.motion-ok .stage-copy { bottom: 3.5rem; }
+  html.motion-ok .stage-copy h3 { font-size: 1.6rem; }
+  html.motion-ok .stage-copy p { margin-top: 0.5rem; }
+  html.motion-ok .stage-cta { margin-top: 0.75rem; padding-block: 0.6rem; }
+  html.motion-ok .stage-progress { bottom: 1rem; }
+}
+
+@media (min-width: 1024px) {
+  /* the word lives above the text column, never behind it */
+  html.motion-ok .stage-word {
+    inset: 4.5rem 0 calc(8vh + 17rem) 0;
+    font-size: min(calc(150vw / var(--len)), calc((100svh - 8vh - 22rem) / 2));
+  }
+  html.motion-ok .stage-object {
+    width: min(76vh, 46vw); height: min(76vh, 46vw);
+    left: calc(52% - min(38vh, 23vw)); top: calc(53% - min(38vh, 23vw));
+  }
+  html.motion-ok .stage-copy { left: 4vw; right: auto; bottom: 8vh; width: min(21rem, 25vw); text-align: left; }
+  html.motion-ok .stage-progress { left: auto; right: 3vw; top: 50%; bottom: auto; flex-direction: column; transform: translateY(-50%); }
+  html.motion-ok .stage-ticks { flex-direction: column; }
+  html.motion-ok .stage-ticks span { width: 2px; height: 1.1rem; }
+}

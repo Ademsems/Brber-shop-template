@@ -9,6 +9,7 @@ import { motion, AnimatePresence, useScroll } from "framer-motion";
 import { Scissors, Menu, X, Globe } from "lucide-react";
 import { SHOP } from "@/config/shopData";
 import { useI18n } from "@/lib/i18n";
+import { EASE } from "@/lib/motion";
 
 interface NavbarProps {
   onBookClick: () => void;
@@ -19,6 +20,7 @@ export default function Navbar({ onBookClick, shopName }: NavbarProps) {
   const { lang, setLang, dict, t } = useI18n();
   const [open, setOpen]         = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [overDark, setOverDark] = useState(true);
   const { scrollY }             = useScroll();
   const btnRef                  = useRef<HTMLButtonElement>(null);
 
@@ -26,8 +28,14 @@ export default function Navbar({ onBookClick, shopName }: NavbarProps) {
   const displayName = shopName ?? SHOP.name;
 
   useEffect(() => {
-    const unsub = scrollY.on("change", (v) => setScrolled(v > 40));
-    return unsub;
+    // dark until the object stage (and the hero above it) has scrolled past the header
+    const sync = (v: number) => {
+      setScrolled(v > 40);
+      const stage = document.getElementById("stage");
+      setOverDark(!!stage && stage.getBoundingClientRect().bottom > 64);
+    };
+    sync(window.scrollY);
+    return scrollY.on("change", sync);
   }, [scrollY]);
 
   const handleMagnet = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -48,26 +56,31 @@ export default function Navbar({ onBookClick, shopName }: NavbarProps) {
     { href: "#contact",  label: t(dict.nav.contact)  },
   ];
 
-  const linkBase  = scrolled ? "text-mid hover:text-charcoal"   : "text-white/90 hover:text-white";
-  const logoText  = scrolled ? "text-charcoal"                  : "text-white";
+  // dark text on a light header; the open (white) mobile drawer counts as light
+  const light = open || (scrolled && !overDark);
+
+  const linkBase  = light ? "text-mid hover:text-charcoal"   : "text-white/90 hover:text-white";
+  const logoText  = light ? "text-charcoal"                  : "text-white";
   const langBtn   = scrolled
     ? "text-mid hover:text-accent border-black/12 hover:border-accent/40 bg-white/60"
     : "text-white/80 hover:text-white border-white/30 hover:border-white/60 bg-white/10 backdrop-blur-sm";
   const bookBtn   = scrolled
     ? "bg-accent text-white hover:bg-accent-dark hover:shadow-[0_0_24px_rgba(209,0,0,0.45)]"
     : "bg-white text-accent hover:bg-white/90 hover:shadow-[0_0_24px_rgba(255,255,255,0.3)]";
-  const underline = scrolled ? "bg-accent" : "bg-white";
+  const underline = light ? "bg-accent" : "bg-white";
 
   return (
     <>
       <motion.nav
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0,   opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.6, ease: EASE }}
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "py-3 bg-white/85 backdrop-blur-xl border-b border-black/8 shadow-[0_2px_20px_rgba(0,0,0,0.08)]"
-            : "py-5 bg-transparent"
+          !scrolled
+            ? "py-5 bg-transparent"
+            : light
+              ? "py-3 bg-white/85 backdrop-blur-xl border-b border-black/8 shadow-[0_2px_20px_rgba(0,0,0,0.08)]"
+              : "py-3 bg-[#15100d]/70 backdrop-blur-xl border-b border-white/10"
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
@@ -76,12 +89,12 @@ export default function Navbar({ onBookClick, shopName }: NavbarProps) {
           <motion.a href="#" className="flex items-center gap-2.5 group" whileHover={{ scale: 1.02 }}>
             <div className="relative w-8 h-8">
               <div className={`absolute inset-0 rounded-full blur-md transition-all ${
-                scrolled ? "bg-accent/15 group-hover:bg-accent/30" : "bg-white/20 group-hover:bg-white/35"
+                light ? "bg-accent/15 group-hover:bg-accent/30" : "bg-white/20 group-hover:bg-white/35"
               }`} />
               <div className={`relative flex items-center justify-center w-8 h-8 rounded-full border shadow-sm transition-all ${
-                scrolled ? "border-accent/30 bg-white" : "border-white/40 bg-white/15 backdrop-blur-sm"
+                light ? "border-accent/30 bg-white" : "border-white/40 bg-white/15 backdrop-blur-sm"
               }`}>
-                <Scissors size={14} className={scrolled ? "text-accent rotate-45" : "text-white rotate-45"} />
+                <Scissors size={14} className={light ? "text-accent rotate-45" : "text-white rotate-45"} />
               </div>
             </div>
             <span className={`font-display text-xl font-bold tracking-tight transition-colors duration-300 ${logoText}`}>
@@ -124,7 +137,7 @@ export default function Navbar({ onBookClick, shopName }: NavbarProps) {
 
             <button
               onClick={() => setOpen(!open)}
-              className={`md:hidden p-2 transition-colors ${scrolled ? "text-mid hover:text-charcoal" : "text-white/80 hover:text-white"}`}
+              className={`md:hidden p-2 transition-colors ${light ? "text-mid hover:text-charcoal" : "text-white/80 hover:text-white"}`}
               aria-label="Menu"
             >
               {open ? <X size={22} /> : <Menu size={22} />}
