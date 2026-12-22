@@ -55,8 +55,8 @@ export const STAGE: readonly StageStep[] = [
     name: { sk: "Úprava brady", en: "Beard Trim" },
     description: { sk: "Tvarovanie a úprava brady.", en: "Shape and tidy your beard." },
     price: 10,
-    color: "#5c4216",
-    accent: "#ffe2a3",
+    color: "#1f1d1b",
+    accent: "#d9b26a",
   },
   {
     id: "pomade",
@@ -64,8 +64,8 @@ export const STAGE: readonly StageStep[] = [
     name: { sk: "Styling", en: "Styling" },
     description: { sk: "Pomáda a finálny tvar účesu.", en: "Pomade and a finished shape." },
     price: 8,
-    color: "#1f1d1b",
-    accent: "#d9b26a",
+    color: "#7d5c1c",
+    accent: "#ffe2a3",
   },
   {
     id: "pole",

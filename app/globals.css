@@ -130,13 +130,7 @@ html.fog-pending .mirror-glass::after {
 .stage { --stage-bg: #4a1219; background: #15100d; position: relative; }
 .stage-pin { padding: 4rem 1.25rem; }
 .stage-list { display: grid; gap: 1.5rem; max-width: 34rem; margin: 0 auto; }
-.stage-step { position: relative; overflow: hidden; border-radius: 1.5rem; padding: 2rem; text-align: center; }
-.stage-step:nth-child(1) { background: #4a1219; }
-.stage-step:nth-child(2) { background: #10342a; }
-.stage-step:nth-child(3) { background: #12213f; }
-.stage-step:nth-child(4) { background: #5c4216; }
-.stage-step:nth-child(5) { background: #1f1d1b; }
-.stage-step:nth-child(6) { background: #6e1420; }
+.stage-step { position: relative; overflow: hidden; border-radius: 1.5rem; padding: 2rem; text-align: center; background: var(--step-bg); }
 .stage-word, .stage-progress { display: none; }
 .stage-object { position: relative; width: min(16rem, 100%); aspect-ratio: 1; margin: 0 auto 1rem; }
 .stage-shadow {
@@ -167,8 +161,8 @@ html.motion-ok .stage-word {
 .stage-word::before { content: attr(data-word); }
 html.motion-ok .stage-object {
   position: absolute; margin: 0;
-  width: min(84vw, 43svh); height: min(84vw, 43svh);
-  left: calc(50% - min(42vw, 21.5svh)); top: 11svh;
+  width: min(96vw, 48svh); height: min(96vw, 48svh);
+  left: calc(50% - min(48vw, 24svh)); top: 10svh;
 }
 html.motion-ok .stage-copy { position: absolute; left: 1.5rem; right: 1.5rem; bottom: 4.5rem; }
 html.motion-ok .stage-progress {
@@ -180,7 +174,7 @@ html.motion-ok .stage-progress {
 .stage-ticks span[data-on="true"] { opacity: 1; }
 
 @media (max-height: 700px) and (max-width: 1023px) {
-  html.motion-ok .stage-object { width: min(76vw, 37svh); height: min(76vw, 37svh); left: calc(50% - min(38vw, 18.5svh)); }
+  html.motion-ok .stage-object { width: min(88vw, 44svh); height: min(88vw, 44svh); left: calc(50% - min(44vw, 22svh)); }
   html.motion-ok .stage-copy { bottom: 3.5rem; }
   html.motion-ok .stage-copy h3 { font-size: 1.6rem; }
   html.motion-ok .stage-copy p { margin-top: 0.5rem; }
@@ -189,10 +183,14 @@ html.motion-ok .stage-progress {
 }
 
 @media (min-width: 1024px) {
-  html.motion-ok .stage-word { inset: 0; font-size: min(calc(150vw / var(--len)), 36vh); }
+  /* the word lives above the text column, never behind it */
+  html.motion-ok .stage-word {
+    inset: 4.5rem 0 calc(8vh + 17rem) 0;
+    font-size: min(calc(150vw / var(--len)), calc((100svh - 8vh - 22rem) / 2));
+  }
   html.motion-ok .stage-object {
-    width: min(68vh, 42vw); height: min(68vh, 42vw);
-    left: calc(52% - min(34vh, 21vw)); top: calc(52% - min(34vh, 21vw));
+    width: min(76vh, 46vw); height: min(76vh, 46vw);
+    left: calc(52% - min(38vh, 23vw)); top: calc(53% - min(38vh, 23vw));
   }
   html.motion-ok .stage-copy { left: 4vw; right: auto; bottom: 8vh; width: min(21rem, 25vw); text-align: left; }
   html.motion-ok .stage-progress { left: auto; right: 3vw; top: 50%; bottom: auto; flex-direction: column; transform: translateY(-50%); }

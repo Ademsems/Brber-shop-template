@@ -41,11 +41,11 @@ function Step({ step, index, position, animate, active, eager, onBook }: {
 
   const word = useLayer(position, index, 0.05);
   const wordX = useTransform(word, RANGE, ["30vw", "0vw", "0vw", "-30vw"], curve);
-  const wordOpacity = useTransform(word, [-0.55, -0.3, 0.3, 0.55], [0, 1, 1, 0]);
+  const wordOpacity = useTransform(word, [-0.48, -0.3, 0.3, 0.48], [0, 1, 1, 0]);
 
   const copy = useLayer(position, index, 0.1);
   const copyY = useTransform(copy, RANGE, [48, 0, 0, -48], curve);
-  const copyOpacity = useTransform(copy, [-0.5, -0.3, 0.3, 0.5], [0, 1, 1, 0]);
+  const copyOpacity = useTransform(copy, [-0.48, -0.3, 0.3, 0.48], [0, 1, 1, 0]);
 
   // Keyboard users tabbing to a hidden step get scrolled to it.
   const reveal = (e: React.FocusEvent<HTMLElement>) => {
@@ -57,7 +57,7 @@ function Step({ step, index, position, animate, active, eager, onBook }: {
   };
 
   return (
-    <li className="stage-step" data-active={active}>
+    <li className="stage-step" data-active={active} style={{ ["--step-bg" as string]: step.color }}>
       <motion.div
         aria-hidden="true"
         className="stage-word font-display"
@@ -76,13 +76,13 @@ function Step({ step, index, position, animate, active, eager, onBook }: {
           height={1600}
           priority={index === 0}
           loading={index === 0 ? undefined : eager ? "eager" : "lazy"}
-          sizes="(min-width: 1024px) 560px, 85vw"
+          sizes="(min-width: 1024px) 640px, 96vw"
           className="relative h-full w-full object-contain"
         />
       </motion.div>
       <motion.div className="stage-copy" style={animate ? { y: copyY, opacity: copyOpacity } : undefined}>
         <h3 className="font-display text-3xl font-bold leading-tight md:text-4xl">{t(step.name)}</h3>
-        <p className="mt-3 text-sm leading-relaxed opacity-85 md:text-base">{t(step.description)}</p>
+        <p className="mt-3 text-sm leading-relaxed md:text-base">{t(step.description)}</p>
         <p className="mt-4 text-sm" style={{ color: step.accent }}>
           {t(dict.services.from)} <span className="text-3xl font-black">{step.price} €</span>
         </p>
