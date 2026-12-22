@@ -22,9 +22,9 @@ const config: Config = {
         "accent-light": "#FF2222",
       },
       fontFamily: {
-        display: ["'Playfair Display'", "serif"],
-        body:    ["'Poppins'", "sans-serif"],
-        sans:    ["'Poppins'", "sans-serif"],
+        display: ["var(--font-display)", "serif"],
+        body:    ["var(--font-body)", "sans-serif"],
+        sans:    ["var(--font-body)", "sans-serif"],
       },
       backgroundImage: {
         "grid-dark": "linear-gradient(rgba(34,34,34,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(34,34,34,0.04)_1px,transparent_1px)",

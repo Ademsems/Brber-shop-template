@@ -9,6 +9,7 @@ import { motion, AnimatePresence, useScroll } from "framer-motion";
 import { Scissors, Menu, X, Globe } from "lucide-react";
 import { SHOP } from "@/config/shopData";
 import { useI18n } from "@/lib/i18n";
+import { EASE } from "@/lib/motion";
 
 interface NavbarProps {
   onBookClick: () => void;
@@ -63,7 +64,7 @@ export default function Navbar({ onBookClick, shopName }: NavbarProps) {
       <motion.nav
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0,   opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.6, ease: EASE }}
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
           scrolled
             ? "py-3 bg-white/85 backdrop-blur-xl border-b border-black/8 shadow-[0_2px_20px_rgba(0,0,0,0.08)]"

@@ -37,8 +37,7 @@ npm run dev
 │   └── i18n.tsx            ← SK/EN dictionary + React context hook
 │
 └── public/
-    ├── hero-bg.mp4         ← Add your hero video
-    ├── hero-fallback.jpg   ← Fallback image for video
+    ├── objects/            ← Object stage cutouts (see config/stageData.ts)
     ├── team/               ← Add team member photos
     └── gallery/            ← Add gallery images
 ```
@@ -141,4 +140,5 @@ Or connect your GitHub repo at **vercel.com** — zero config needed.
 
 - Replace placeholder images in `/public/gallery/` and `/public/team/` with real photos.
 - The map embed uses Google Maps iframe — replace `SHOP.mapEmbedUrl` with your actual embed URL from [maps.google.com](https://maps.google.com).
-- For the hero video, place an MP4 at `/public/hero-bg.mp4` (compressed, < 5MB recommended).
+- Object stage: put transparent 1600x1600 PNGs named razor, clippers, scissors, brush, pomade and pole in `/public/objects/` (object centred, ~6% padding, light from the upper left). Names, prices and colours live in `config/stageData.ts`.
+- The hero sets `data-hero-ready="true"` on `<html>` when its automatic wipe has finished.

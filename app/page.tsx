@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import Image from "next/image";
 import {
-  motion, useScroll, useTransform, useInView, AnimatePresence,
+  motion, useInView, AnimatePresence,
 } from "framer-motion";
 import {
   Scissors, MapPin, Phone, Mail, Clock, Instagram,
@@ -14,11 +14,15 @@ import { SHOP } from "@/config/shopData";
 import { useI18n } from "@/lib/i18n";
 import Navbar from "@/components/Navbar";
 import BookingForm from "@/components/BookingForm";
+import MirrorHero from "@/components/MirrorHero";
+import ObjectStage from "@/components/ObjectStage";
+import RiseHeading from "@/components/RiseHeading";
+import { EASE } from "@/lib/motion";
 
 // ── Animation helpers ──────────────────────────────────────────────────────────
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16,1,0.3,1] } },
+  show:   { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
 };
 const stagger = { show: { transition: { staggerChildren: 0.1 } } };
 
@@ -66,9 +70,7 @@ function SectionHeading({ title, subtitle }: { title: string; subtitle?: string 
       <p className="text-xs tracking-[0.3em] uppercase text-red font-semibold mb-3">
         ✦ {subtitle}
       </p>
-      <h2 className="font-display text-4xl md:text-5xl font-bold text-charcoal tracking-tight">
-        {title}
-      </h2>
+      <RiseHeading text={title} className="font-display text-4xl md:text-5xl font-bold text-charcoal tracking-tight" />
       <div className="w-12 h-0.5 bg-red mx-auto mt-5 rounded-full" />
     </motion.div>
   );
@@ -83,12 +85,6 @@ export default function Home() {
   const [serviceSearch, setServiceSearch] = useState("");
   const [serviceCategory, setServiceCategory] = useState<"all" | "haircut" | "beard" | "combo">("all");
 
-  // Parallax hero
-  const heroRef = useRef(null);
-  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroY  = useTransform(heroProgress, [0,1], ["0%", "35%"]);
-  const heroOp = useTransform(heroProgress, [0,0.7], [1, 0]);
-
   const filtered = SHOP.services.filter((s) => {
     const matchCat = serviceCategory === "all" || s.category === serviceCategory;
     const matchQ   = s.name[lang].toLowerCase().includes(serviceSearch.toLowerCase());
@@ -96,95 +92,12 @@ export default function Home() {
   });
 
   return (
-    <main className="bg-cream min-h-screen overflow-x-hidden text-charcoal">
+    <main className="bg-cream min-h-screen overflow-x-clip text-charcoal">
       <Navbar onBookClick={() => setBookingOpen(true)} />
 
-      {/* ── HERO — keep dark so text stays readable over video ───────────── */}
-      <section ref={heroRef} className="relative h-screen flex items-center justify-center overflow-hidden">
-        <motion.div className="absolute inset-0 z-0" style={{ y: heroY }}>
-          <video
-            autoPlay muted loop playsInline
-            className="absolute inset-0 w-full h-full object-cover"
-            poster={SHOP.heroFallbackImage}
-          >
-            <source src={SHOP.heroVideoUrl} type="video/mp4" />
-          </video>
-          {/* Strong dark overlay so white text stays legible */}
-          <div className="absolute inset-0 bg-charcoal/70" />
-          {/* Subtle warm-red vignette */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_50%_60%,rgba(209,0,0,0.12),transparent)]" />
-          <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-white to-transparent" />
-        </motion.div>
+      <MirrorHero shopName={SHOP.name} onBook={() => setBookingOpen(true)} />
 
-        {/* Hero content */}
-        <motion.div
-          className="relative z-10 text-center px-6 max-w-4xl"
-          style={{ opacity: heroOp }}
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-          >
-            <span className="inline-flex items-center gap-2 text-xs tracking-[0.3em] uppercase text-white/90 font-semibold border border-white/25 bg-white/10 backdrop-blur-sm rounded-full px-5 py-2 mb-8">
-              <Scissors size={11} />
-              {t(dict.hero.badge)}
-            </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.9, ease: [0.16,1,0.3,1] }}
-            className="font-display text-6xl md:text-8xl lg:text-9xl font-black tracking-tight leading-none mb-4 text-white"
-          >
-            {SHOP.name}
-          </motion.h1>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.45 }}
-            className="w-16 h-0.5 bg-red mx-auto mb-6 rounded-full"
-          />
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.55, duration: 0.7 }}
-            className="text-lg text-white/75 mb-10 font-light tracking-wide"
-          >
-            {t(SHOP.tagline)}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.6 }}
-            className="flex flex-col sm:flex-row gap-4 items-center justify-center"
-          >
-            <MagneticCTA onClick={() => setBookingOpen(true)}>
-              <Scissors size={15} />
-              {t(dict.hero.cta)}
-            </MagneticCTA>
-            <MagneticCTA variant="ghost" onClick={() => document.getElementById("services")?.scrollIntoView({ behavior: "smooth" })}>
-              {t(dict.hero.secondary)}
-              <ArrowRight size={15} />
-            </MagneticCTA>
-          </motion.div>
-        </motion.div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-        >
-          <div className="w-5 h-9 rounded-full border-2 border-white/30 flex items-start justify-center p-1.5">
-            <div className="w-1 h-2 rounded-full bg-white animate-bounce" />
-          </div>
-        </motion.div>
-      </section>
+      <ObjectStage onBook={() => setBookingOpen(true)} />
 
       {/* ── SERVICES ── white background ─────────────────────────────────── */}
       <section id="services" className="py-28 px-6 bg-cream">
@@ -353,9 +266,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_50%_50%,rgba(209,0,0,0.12),transparent)]" />
               <div className="relative">
                 <Star size={20} className="text-red mx-auto mb-5 fill-red" />
-                <h2 className="font-display text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">
-                  {t(dict.hero.cta)}
-                </h2>
+                <RiseHeading text={t(dict.hero.cta)} className="font-display text-4xl md:text-5xl font-black text-white mb-4 tracking-tight" />
                 <p className="text-white/50 mb-8">{t(SHOP.tagline)}</p>
                 <MagneticCTA onClick={() => setBookingOpen(true)}>
                   <Scissors size={16} />

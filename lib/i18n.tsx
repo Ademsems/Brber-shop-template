@@ -17,6 +17,10 @@ const dict = {
     cta:         { sk: "Rezervuj termín", en: "Book Your Appointment" },
     secondary:   { sk: "Pozrieť služby", en: "View Services"  },
     scroll:      { sk: "Skrolovať nadol", en: "Scroll down"   },
+    subline:     { sk: "Strih, brada a holenie. Termín si rezervujte online.", en: "Cuts, beards and shaves. Book your time online." },
+  },
+  stage: {
+    title:       { sk: "Nástroje nášho remesla", en: "The tools of the craft" },
   },
   services: {
     title:       { sk: "Naše služby",    en: "Our Services"   },

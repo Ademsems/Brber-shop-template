@@ -99,6 +99,7 @@ export default function BookingForm({ onClose }: Props) {
   return (
     <motion.div
       className="fixed inset-0 z-60 flex items-center justify-center p-4"
+      data-lenis-prevent
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
